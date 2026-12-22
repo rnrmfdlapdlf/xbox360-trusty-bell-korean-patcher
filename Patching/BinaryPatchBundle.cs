@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -18,15 +18,7 @@ namespace TrustyBellKoreanPatcher.Patching
 
     internal sealed class PatchBundleApplyResult
     {
-        public int ResourceFiles { get; set; }
-        public bool XexApplied { get; set; }
-        public bool XexSkipped { get; set; }
-        public string XexSkipReason { get; set; }
-
-        public int TotalFiles
-        {
-            get { return ResourceFiles + (XexApplied ? 1 : 0); }
-        }
+        public int TotalFiles { get; set; }
     }
 
     internal static class BinaryPatchBundle
@@ -67,9 +59,19 @@ namespace TrustyBellKoreanPatcher.Patching
                 .Where(item => String.Equals(item.Mode, XexMode, StringComparison.Ordinal))
                 .ToList();
 
-            if (indexEntries.Count != 1 || xexEntries.Count > 1)
+            if (indexEntries.Count != 1 || xexEntries.Count != 1)
             {
                 throw new InvalidDataException("패치 번들의 필수 항목 구성이 올바르지 않습니다.");
+            }
+
+            // 한글 코드를 읽는 기능이 default.xex 안에 있다. 이 파일을 패치하지 못하면 한글이 모두 깨지므로 먼저 처리하고, 실패하면 멈춘다.
+            try
+            {
+                ApplyXexEntry(gameRoot, bundleRoot, xexEntries[0], xexToolPath, workRoot);
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidDataException("default.xex를 패치하지 못했습니다. 일본판 원본인지 확인해 주세요. (" + ex.Message + ")", ex);
             }
 
             ParallelOptions parallelOptions = new ParallelOptions();
@@ -96,30 +98,7 @@ namespace TrustyBellKoreanPatcher.Patching
             }
 
             PatchBundleApplyResult result = new PatchBundleApplyResult();
-            result.ResourceFiles = fileEntries.Count + indexEntries.Count;
-            if (xexEntries.Count == 1)
-            {
-                if (String.IsNullOrWhiteSpace(xexToolPath))
-                {
-                    result.XexSkipped = true;
-                }
-                else
-                {
-                    try
-                    {
-                        ApplyXexEntry(gameRoot, bundleRoot, xexEntries[0], xexToolPath, workRoot);
-                        result.XexApplied = true;
-                    }
-                    catch (Exception ex)
-                    {
-                        // XEX translation is optional. Keep the original extracted XEX and
-                        // continue packaging the resource-only Korean patch.
-                        result.XexSkipped = true;
-                        result.XexSkipReason = ex.Message;
-                    }
-                }
-            }
-
+            result.TotalFiles = fileEntries.Count + indexEntries.Count + xexEntries.Count;
             return result;
         }
 

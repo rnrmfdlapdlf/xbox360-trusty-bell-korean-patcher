@@ -431,7 +431,7 @@ namespace TrustyBellKoreanPatcher
                 {
                     worker.ReportProgress(percent, new ProgressMessage { Text = message });
                 });
-                args.Result = PatchEngine.Run(options, log);
+                PatchEngine.Run(options, log);
             };
             patchWorker.ProgressChanged += delegate(object s, ProgressChangedEventArgs args)
             {
@@ -453,13 +453,6 @@ namespace TrustyBellKoreanPatcher
                 {
                     AppendStatus("오류: " + args.Error.Message);
                     MessageBox.Show(this, args.Error.Message, "패치 실패", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    return;
-                }
-
-                PatchResult result = (PatchResult)args.Result;
-                if (result.Warning != null)
-                {
-                    MessageBox.Show(this, "한글 패치가 완료되었습니다.\r\n\r\n주의: " + result.Warning, "완료", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 

@@ -12,9 +12,6 @@ namespace TrustyBellKoreanPatcher.Patching
         }
 
         public List<string> Outputs { get; private set; }
-
-        // default.xex를 패치하지 못했을 때의 안내. 정상이면 null.
-        public string Warning { get; set; }
     }
 
     // 전체 흐름: 원본(ISO / XEX 폴더 / GOD) → 작업 폴더 → 한글 패치 → ISO / GOD / XEX.
@@ -104,11 +101,6 @@ namespace TrustyBellKoreanPatcher.Patching
                     PatchRuntime.ToolPath("xextool.exe"),
                     workRoot);
                 log.Info(String.Format("파일 {0:N0}개를 패치했습니다.", applied.TotalFiles));
-                if (applied.XexSkipped)
-                {
-                    result.Warning = "default.xex가 지원하는 일본판과 달라 메뉴·아이템 번역은 빠졌습니다.";
-                    log.Info("주의: " + result.Warning + " (" + applied.XexSkipReason + ")");
-                }
 
                 if (options.OutputIso || (options.OutputGod && !hasOriginalImage))
                 {
