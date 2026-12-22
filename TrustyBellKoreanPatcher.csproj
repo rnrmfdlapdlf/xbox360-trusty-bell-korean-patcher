@@ -14,6 +14,7 @@
     <TargetFrameworkProfile />
     <FileAlignment>512</FileAlignment>
     <CodePage>65001</CodePage>
+    <ApplicationIcon>Resources\app.ico</ApplicationIcon>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DebugSymbols>true</DebugSymbols>
@@ -44,13 +45,23 @@
   <ItemGroup>
     <Compile Include="Program.cs" />
     <Compile Include="MainForm.cs" />
-    <Compile Include="Patching\PatchContracts.cs" />
+    <Compile Include="UiTheme.cs" />
     <Compile Include="Patching\BinaryPatchBundle.cs" />
+    <Compile Include="Patching\Common.cs" />
     <Compile Include="Patching\ExternalToolRunner.cs" />
-    <Compile Include="Patching\PatchSteps.cs" />
+    <Compile Include="Patching\GameSource.cs" />
+    <Compile Include="Patching\GodImageReader.cs" />
+    <Compile Include="Patching\PatchEngine.cs" />
+    <Compile Include="Patching\PatchOptions.cs" />
+    <Compile Include="Patching\PatchRuntime.cs" />
+    <Compile Include="Patching\PathUtil.cs" />
     <Compile Include="Patching\TrustyBellResourceDecoder.cs" />
-    <Compile Include="Patching\TrustyBellPatchPipeline.cs" />
+    <Compile Include="Patching\XdvdfsImage.cs" />
+    <Compile Include="Patching\XexTitle.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <EmbeddedResource Include="Resources\brand-icon.png">
+      <LogicalName>TrustyBellKoreanPatcher.BrandIcon.png</LogicalName>
+    </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
@@ -60,11 +71,7 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <Content Include="..\tools\360mpGui\360mpTools\exiso.exe">
-      <Link>Assets\Tools\exiso.exe</Link>
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-    <Content Include="Assets\PatchBundle\**\*.*">
+    <Content Include="Assets\**\*.*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="docs\THIRD_PARTY_NOTICES.txt">
@@ -76,6 +83,19 @@
           Condition="'$(Configuration)' == 'Release'">
     <Delete Files="$(MSBuildProjectDirectory)\bin\Release\TrustyBellKoreanPatcher.exe;$(MSBuildProjectDirectory)\bin\Release\TrustyBellKoreanPatcher.exe.config;$(MSBuildProjectDirectory)\bin\Release\TrustyBellKoreanPatcher.pdb;$(MSBuildProjectDirectory)\bin\Release\TrustyBellKoreanPatcher.xml;$(MSBuildProjectDirectory)\bin\Release\LICENSE" />
     <RemoveDir Directories="$(MSBuildProjectDirectory)\bin\Release\Assets;$(MSBuildProjectDirectory)\bin\Release\docs;$(MSBuildProjectDirectory)\bin\Release\samples" />
+  </Target>
+  <!-- 패치 데이터를 만든 날짜(yyMMdd)를 버전으로 쓴다. 제목 옆 버전이 게임 타이틀 화면의 날짜와 같아진다. -->
+  <Target Name="GenerateBuildVersion" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <BundleVersionFile>$(MSBuildProjectDirectory)\Assets\PatchBundle\version.txt</BundleVersionFile>
+      <BuildVersionDate Condition="Exists('$(BundleVersionFile)')">$([System.IO.File]::ReadAllText('$(BundleVersionFile)').Trim())</BuildVersionDate>
+      <BuildVersionDate Condition="'$(BuildVersionDate)' == ''">$([System.DateTime]::Now.ToString('yyMMdd'))</BuildVersionDate>
+      <BuildVersionSource>$(IntermediateOutputPath)BuildVersion.cs</BuildVersionSource>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(BuildVersionSource)" Lines="[assembly: System.Reflection.AssemblyInformationalVersion(&quot;$(BuildVersionDate)&quot;)]" Overwrite="true" />
+    <ItemGroup>
+      <Compile Include="$(BuildVersionSource)" />
+    </ItemGroup>
   </Target>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

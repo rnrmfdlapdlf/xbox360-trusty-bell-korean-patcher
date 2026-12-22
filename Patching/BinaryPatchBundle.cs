@@ -171,7 +171,7 @@ namespace TrustyBellKoreanPatcher.Patching
                 throw new InvalidDataException("패치 번들의 XEX 식별자가 올바르지 않습니다.");
             }
 
-            PatchRuntime.RequireFile(xexToolPath, "사용자가 제공한 xextool.exe");
+            PatchRuntime.RequireFile(xexToolPath, "xextool.exe");
             string sourcePath = ToGamePath(gameRoot, XexPath);
             long originalLength64 = new FileInfo(sourcePath).Length;
             if (originalLength64 < 0 || originalLength64 > Int32.MaxValue)

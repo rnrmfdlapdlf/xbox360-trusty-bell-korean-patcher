@@ -99,9 +99,10 @@ namespace TrustyBellKoreanPatcher
             {
                 try
                 {
-                    string exisoPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, Path.Combine("Assets", Path.Combine("Tools", "exiso.exe")));
-                    PatchRuntime.RequireFile(exisoPath, "XISO 도구");
-                    PatchRuntime.RequirePatchBundle(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, Path.Combine("Assets", "PatchBundle")));
+                    PatchRuntime.RequireTool("exiso.exe");
+                    PatchRuntime.RequireTool("iso2god.exe");
+                    PatchRuntime.RequireTool("xextool.exe");
+                    PatchRuntime.RequirePatchBundle(PatchRuntime.BundleRoot);
                     return 0;
                 }
                 catch
@@ -110,10 +111,48 @@ namespace TrustyBellKoreanPatcher
                 }
             }
 
+            if (args != null
+                && args.Length == 4
+                && String.Equals(args[0], "--patch", StringComparison.OrdinalIgnoreCase))
+            {
+                return RunPatch(args[1], args[2], args[3]);
+            }
+
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new MainForm());
             return 0;
+        }
+
+        // 화면 없이 패치하는 시험용 명령: --patch <ISO / XEX 폴더 / GOD> <iso,god,xex> <로그 파일>
+        private static int RunPatch(string sourcePath, string formats, string logPath)
+        {
+            using (StreamWriter writer = new StreamWriter(logPath, false))
+            {
+                writer.AutoFlush = true;
+                try
+                {
+                    string selected = "," + formats.ToLowerInvariant() + ",";
+                    PatchOptions options = new PatchOptions();
+                    options.Source = GameSource.TryDetect(sourcePath);
+                    options.OutputIso = selected.Contains(",iso,");
+                    options.OutputGod = selected.Contains(",god,");
+                    options.OutputXex = selected.Contains(",xex,");
+                    PatchEngine.Run(options, new PatchLog(delegate(int percent, string message, bool append)
+                    {
+                        if (append)
+                        {
+                            writer.WriteLine(DateTime.Now.ToString("HH:mm:ss ") + (percent >= 0 ? percent + "% " : String.Empty) + message);
+                        }
+                    }));
+                    return 0;
+                }
+                catch (Exception ex)
+                {
+                    writer.WriteLine("오류: " + ex);
+                    return 6;
+                }
+            }
         }
 
         private static void WriteDiagnostic(string command, Exception exception)
