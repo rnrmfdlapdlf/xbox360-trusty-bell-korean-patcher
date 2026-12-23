@@ -102,6 +102,12 @@ namespace TrustyBellKoreanPatcher.Patching
                     workRoot);
                 log.Info(String.Format("파일 {0:N0}개를 패치했습니다.", applied.TotalFiles));
 
+                IList<string> cheats = CheatPatcher.Apply(Path.Combine(gameRoot, "default.xex"), options);
+                if (cheats.Count > 0)
+                {
+                    log.Info("치트 적용: " + String.Join(", ", cheats));
+                }
+
                 if (options.OutputIso || (options.OutputGod && !hasOriginalImage))
                 {
                     log.Stage(62, "ISO 생성 중... (몇 분 걸릴 수 있습니다)");

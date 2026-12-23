@@ -67,7 +67,7 @@ namespace TrustyBellKoreanPatcher.Patching
             return result;
         }
 
-        private static int HeaderValue(byte[] xex, uint key)
+        internal static int HeaderValue(byte[] xex, uint key)
         {
             int count = (int)Bin.U32BE(xex, 20);
             for (int i = 0; i < count; i++)

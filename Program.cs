@@ -112,10 +112,10 @@ namespace TrustyBellKoreanPatcher
             }
 
             if (args != null
-                && args.Length == 4
+                && (args.Length == 4 || args.Length == 5)
                 && String.Equals(args[0], "--patch", StringComparison.OrdinalIgnoreCase))
             {
-                return RunPatch(args[1], args[2], args[3]);
+                return RunPatch(args[1], args[2], args[3], args.Length == 5 ? args[4] : String.Empty);
             }
 
             Application.EnableVisualStyles();
@@ -124,8 +124,8 @@ namespace TrustyBellKoreanPatcher
             return 0;
         }
 
-        // 화면 없이 패치하는 시험용 명령: --patch <ISO / XEX 폴더 / GOD> <iso,god,xex> <로그 파일>
-        private static int RunPatch(string sourcePath, string formats, string logPath)
+        // 화면 없이 패치하는 시험용 명령: --patch <ISO / XEX 폴더 / GOD> <iso,god,xex> <로그 파일> [save,guard,heal,enemyhp,encore,encorehp,encoreatk,encoredef,encoredmg]
+        private static int RunPatch(string sourcePath, string formats, string logPath, string cheats)
         {
             using (StreamWriter writer = new StreamWriter(logPath, false))
             {
@@ -138,6 +138,16 @@ namespace TrustyBellKoreanPatcher
                     options.OutputIso = selected.Contains(",iso,");
                     options.OutputGod = selected.Contains(",god,");
                     options.OutputXex = selected.Contains(",xex,");
+                    string selectedCheats = "," + cheats.ToLowerInvariant() + ",";
+                    options.SaveAnywhere = selectedCheats.Contains(",save,");
+                    options.AutoGuard = selectedCheats.Contains(",guard,");
+                    options.HealAfterBattle = selectedCheats.Contains(",heal,");
+                    options.WeakenEnemies = selectedCheats.Contains(",enemyhp,");
+                    bool encore = selectedCheats.Contains(",encore,");
+                    options.EncoreEnemyHp = encore || selectedCheats.Contains(",encorehp,");
+                    options.EncoreEnemyAttack = encore || selectedCheats.Contains(",encoreatk,");
+                    options.EncoreEnemyDefense = encore || selectedCheats.Contains(",encoredef,");
+                    options.EncoreEnemyDamage = encore || selectedCheats.Contains(",encoredmg,");
                     PatchEngine.Run(options, new PatchLog(delegate(int percent, string message, bool append)
                     {
                         if (append)

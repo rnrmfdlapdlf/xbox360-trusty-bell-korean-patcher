@@ -12,9 +12,21 @@ namespace TrustyBellKoreanPatcher
     public sealed class MainForm : Form
     {
         private const string HomePageUrl = "https://rnrmfdlapdlf.github.io/";
+        private const float SectionRowHeight = 28F;
+        private const float OptionRowHeight = 26F;
 
         private Panel dropPanel;
         private Label sourceStatusLabel;
+        private CheckBox saveAnywhereCheckBox;
+        private CheckBox autoGuardCheckBox;
+        private CheckBox healAfterBattleCheckBox;
+        private CheckBox weakenEnemiesCheckBox;
+        private CheckBox encoreCheckBox;
+        private CheckBox encoreHpCheckBox;
+        private CheckBox encoreAttackCheckBox;
+        private CheckBox encoreDefenseCheckBox;
+        private CheckBox encoreDamageCheckBox;
+        private bool syncingEncoreCheckBoxes;
         private CheckBox outputIsoCheckBox;
         private CheckBox outputGodCheckBox;
         private CheckBox outputXexCheckBox;
@@ -174,8 +186,8 @@ namespace TrustyBellKoreanPatcher
             inner.Dock = DockStyle.Fill;
             inner.BackColor = UiTheme.CardBackground;
             inner.RowStyles.Add(new RowStyle(SizeType.Absolute, 12F));
-            inner.RowStyles.Add(new RowStyle(SizeType.Absolute, 130F));
-            inner.RowStyles.Add(new RowStyle(SizeType.Absolute, 18F));
+            inner.RowStyles.Add(new RowStyle(SizeType.Absolute, 112F));
+            inner.RowStyles.Add(new RowStyle(SizeType.Absolute, 6F));
             inner.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
             inner.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             panel.Controls.Add(inner);
@@ -192,7 +204,40 @@ namespace TrustyBellKoreanPatcher
             inner.Controls.Add(sourceStatusLabel, 0, 3);
 
             AttachDropPanelHandlers(panel);
+
+            // 출력 형식을 누를 때 파일 선택 창이 뜨지 않도록 클릭 처리를 붙인 뒤에 넣는다.
+            inner.Controls.Add(BuildOutputFormatLayout(), 0, 4);
             return panel;
+        }
+
+        // 출력 형식은 여러 개를 함께 고를 수 있다.
+        private Control BuildOutputFormatLayout()
+        {
+            TableLayoutPanel layout = new TableLayoutPanel();
+            layout.ColumnCount = 1;
+            layout.RowCount = 5;
+            layout.Dock = DockStyle.Fill;
+            layout.Margin = new Padding(0);
+            layout.BackColor = UiTheme.CardBackground;
+            layout.Cursor = Cursors.Default;
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, SectionRowHeight + SectionLabel.DividerSpace));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, OptionRowHeight));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, OptionRowHeight));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, OptionRowHeight));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            layout.Controls.Add(CreateSectionLabel("출력 형식", true), 0, 0);
+
+            outputIsoCheckBox = CreateOptionCheckBox("ISO");
+            outputIsoCheckBox.Checked = true;
+            layout.Controls.Add(outputIsoCheckBox, 0, 1);
+
+            outputGodCheckBox = CreateOptionCheckBox("GOD (Games on Demand)");
+            layout.Controls.Add(outputGodCheckBox, 0, 2);
+
+            outputXexCheckBox = CreateOptionCheckBox("XEX (폴더 추출형)");
+            layout.Controls.Add(outputXexCheckBox, 0, 3);
+            return layout;
         }
 
         private Label CreateFileStatusLabel()
@@ -228,46 +273,54 @@ namespace TrustyBellKoreanPatcher
 
             TableLayoutPanel layout = new TableLayoutPanel();
             layout.ColumnCount = 1;
-            layout.RowCount = 8;
+            layout.RowCount = 12;
             layout.Dock = DockStyle.Fill;
             layout.BackColor = UiTheme.CardBackground;
-            float sectionHeight = 28F;
-            float optionHeight = 26F;
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 4F));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, sectionHeight));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, optionHeight));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, sectionHeight + SectionLabel.DividerSpace));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, optionHeight));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, optionHeight));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, optionHeight));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, SectionRowHeight));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, OptionRowHeight));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, OptionRowHeight));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, OptionRowHeight));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, OptionRowHeight));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, OptionRowHeight));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, OptionRowHeight));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, OptionRowHeight));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, OptionRowHeight));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, OptionRowHeight));
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             panel.Controls.Add(layout);
             panel.Controls.Add(new PillLabel("패치 옵션"));
 
             layout.Controls.Add(CreateSectionLabel("치트", false), 0, 1);
 
-            // 이 게임에는 아직 치트가 없지만, 다른 패처와 배치를 맞추려고 구역은 남긴다.
-            Label noCheatLabel = new Label();
-            noCheatLabel.Dock = DockStyle.Fill;
-            noCheatLabel.TextAlign = ContentAlignment.MiddleLeft;
-            noCheatLabel.Text = "아직 준비된 치트가 없습니다.";
-            noCheatLabel.ForeColor = UiTheme.SubText;
-            noCheatLabel.BackColor = UiTheme.CardBackground;
-            noCheatLabel.Margin = new Padding(2, 0, 0, 0);
-            layout.Controls.Add(noCheatLabel, 0, 2);
+            saveAnywhereCheckBox = CreateOptionCheckBox("어디서나 세이브");
+            layout.Controls.Add(saveAnywhereCheckBox, 0, 2);
 
-            layout.Controls.Add(CreateSectionLabel("출력 형식", true), 0, 3);
+            autoGuardCheckBox = CreateOptionCheckBox("오토 방어 (가능하면 자동 반격)");
+            layout.Controls.Add(autoGuardCheckBox, 0, 3);
 
-            // 출력 형식은 여러 개를 함께 고를 수 있다.
-            outputIsoCheckBox = CreateOptionCheckBox("ISO");
-            outputIsoCheckBox.Checked = true;
-            layout.Controls.Add(outputIsoCheckBox, 0, 4);
+            healAfterBattleCheckBox = CreateOptionCheckBox("전투 종료 시 HP 회복");
+            layout.Controls.Add(healAfterBattleCheckBox, 0, 4);
 
-            outputGodCheckBox = CreateOptionCheckBox("GOD (Games on Demand)");
-            layout.Controls.Add(outputGodCheckBox, 0, 5);
+            weakenEnemiesCheckBox = CreateOptionCheckBox("적 체력 25% 감소");
+            layout.Controls.Add(weakenEnemiesCheckBox, 0, 5);
 
-            outputXexCheckBox = CreateOptionCheckBox("XEX (폴더 추출형)");
-            layout.Controls.Add(outputXexCheckBox, 0, 6);
+            // 2회차 난이도: 위 항목은 아래 네 가지를 한꺼번에 켜고 끄는 스위치다.
+            encoreCheckBox = CreateOptionCheckBox("2회차 난이도 적용");
+            encoreCheckBox.CheckedChanged += OnEncoreCheckedChanged;
+            layout.Controls.Add(encoreCheckBox, 0, 6);
+
+            encoreHpCheckBox = CreateEncoreDetailCheckBox("적 체력 1.3배");
+            layout.Controls.Add(encoreHpCheckBox, 0, 7);
+
+            encoreAttackCheckBox = CreateEncoreDetailCheckBox("적 공격력 1.3배");
+            layout.Controls.Add(encoreAttackCheckBox, 0, 8);
+
+            encoreDefenseCheckBox = CreateEncoreDetailCheckBox("적 방어력 1.3배");
+            layout.Controls.Add(encoreDefenseCheckBox, 0, 9);
+
+            encoreDamageCheckBox = CreateEncoreDetailCheckBox("적이 주는 피해 1.5배");
+            layout.Controls.Add(encoreDamageCheckBox, 0, 10);
 
             return panel;
         }
@@ -290,6 +343,45 @@ namespace TrustyBellKoreanPatcher
             checkBox.BackColor = UiTheme.CardBackground;
             checkBox.Margin = new Padding(4, 0, 0, 0);
             return checkBox;
+        }
+
+        private CheckBox CreateEncoreDetailCheckBox(string text)
+        {
+            CheckBox checkBox = CreateOptionCheckBox(text);
+            checkBox.Margin = new Padding(26, 0, 0, 0);
+            checkBox.CheckedChanged += OnEncoreDetailCheckedChanged;
+            return checkBox;
+        }
+
+        private void OnEncoreCheckedChanged(object sender, EventArgs e)
+        {
+            if (syncingEncoreCheckBoxes)
+            {
+                return;
+            }
+
+            syncingEncoreCheckBoxes = true;
+            encoreHpCheckBox.Checked = encoreCheckBox.Checked;
+            encoreAttackCheckBox.Checked = encoreCheckBox.Checked;
+            encoreDefenseCheckBox.Checked = encoreCheckBox.Checked;
+            encoreDamageCheckBox.Checked = encoreCheckBox.Checked;
+            syncingEncoreCheckBoxes = false;
+        }
+
+        // 하나라도 꺼지면 위 항목만 풀리고, 네 가지가 모두 켜지면 다시 켜진다.
+        private void OnEncoreDetailCheckedChanged(object sender, EventArgs e)
+        {
+            if (syncingEncoreCheckBoxes)
+            {
+                return;
+            }
+
+            syncingEncoreCheckBoxes = true;
+            encoreCheckBox.Checked = encoreHpCheckBox.Checked
+                && encoreAttackCheckBox.Checked
+                && encoreDefenseCheckBox.Checked
+                && encoreDamageCheckBox.Checked;
+            syncingEncoreCheckBoxes = false;
         }
 
         private Panel BuildPatchButtonPanel()
@@ -394,6 +486,15 @@ namespace TrustyBellKoreanPatcher
 
             bool busy = IsBusy;
             patchButton.Enabled = HasSelectedSource() && !busy;
+            saveAnywhereCheckBox.Enabled = !busy;
+            autoGuardCheckBox.Enabled = !busy;
+            healAfterBattleCheckBox.Enabled = !busy;
+            weakenEnemiesCheckBox.Enabled = !busy;
+            encoreCheckBox.Enabled = !busy;
+            encoreHpCheckBox.Enabled = !busy;
+            encoreAttackCheckBox.Enabled = !busy;
+            encoreDefenseCheckBox.Enabled = !busy;
+            encoreDamageCheckBox.Enabled = !busy;
             outputIsoCheckBox.Enabled = !busy;
             outputGodCheckBox.Enabled = !busy;
             outputXexCheckBox.Enabled = !busy;
@@ -413,6 +514,14 @@ namespace TrustyBellKoreanPatcher
             options.OutputIso = outputIsoCheckBox.Checked;
             options.OutputGod = outputGodCheckBox.Checked;
             options.OutputXex = outputXexCheckBox.Checked;
+            options.SaveAnywhere = saveAnywhereCheckBox.Checked;
+            options.AutoGuard = autoGuardCheckBox.Checked;
+            options.HealAfterBattle = healAfterBattleCheckBox.Checked;
+            options.WeakenEnemies = weakenEnemiesCheckBox.Checked;
+            options.EncoreEnemyHp = encoreHpCheckBox.Checked;
+            options.EncoreEnemyAttack = encoreAttackCheckBox.Checked;
+            options.EncoreEnemyDefense = encoreDefenseCheckBox.Checked;
+            options.EncoreEnemyDamage = encoreDamageCheckBox.Checked;
             if (!options.HasOutput)
             {
                 SetStatus("출력 형식(ISO / GOD / XEX)을 하나 이상 선택해 주세요.");

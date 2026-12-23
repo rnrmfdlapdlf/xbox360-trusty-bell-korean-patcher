@@ -16,6 +16,18 @@
         public bool OutputGod { get; set; }
         public bool OutputXex { get; set; }
 
+        // 치트 (기본값은 모두 꺼짐)
+        public bool SaveAnywhere { get; set; }
+        public bool AutoGuard { get; set; }
+        public bool HealAfterBattle { get; set; }
+        public bool WeakenEnemies { get; set; }
+
+        // 2회차 난이도 (항목별로 고를 수 있다)
+        public bool EncoreEnemyHp { get; set; }
+        public bool EncoreEnemyAttack { get; set; }
+        public bool EncoreEnemyDefense { get; set; }
+        public bool EncoreEnemyDamage { get; set; }
+
         public bool HasOutput
         {
             get { return OutputIso || OutputGod || OutputXex; }
